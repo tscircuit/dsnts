@@ -40,7 +40,9 @@ export const shapesToSvgNodes = (
       shape.width !== undefined && shape.width > 0
         ? shape.width
         : fallbackStrokeWidth
-    const points = shape.points.map((point) => `${point.x},${point.y}`).join(" ")
+    const points = shape.points
+      .map((point) => `${point.x},${point.y}`)
+      .join(" ")
     return {
       name: "polyline",
       type: "element",
