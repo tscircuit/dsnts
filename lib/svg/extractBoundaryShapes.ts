@@ -1,6 +1,7 @@
 import type { BoundaryShape } from "./types"
 import { DsnBoundary } from "../sexpr/classes/DsnBoundary"
 import { DsnPath } from "../sexpr/classes/DsnPath"
+import { DsnPolygon } from "../sexpr/classes/DsnPolygon"
 import { DsnRect } from "../sexpr/classes/DsnRect"
 
 function rectToShape(rect: DsnRect): BoundaryShape | undefined {
@@ -28,9 +29,11 @@ function rectToShape(rect: DsnRect): BoundaryShape | undefined {
   }
 }
 
-function pathToShape(path: DsnPath): BoundaryShape | undefined {
+function pathToShape(path: DsnPath | DsnPolygon): BoundaryShape | undefined {
   const coordinates = path.coordinates
-  if (coordinates.length < 4 || coordinates.length % 2 !== 0) return undefined
+  const closed = path instanceof DsnPolygon
+  if (coordinates.length < (closed ? 6 : 4) || coordinates.length % 2 !== 0)
+    return undefined
 
   const points: { x: number; y: number }[] = []
   for (let i = 0; i < coordinates.length; i += 2) {
@@ -43,7 +46,8 @@ function pathToShape(path: DsnPath): BoundaryShape | undefined {
   return {
     kind: "path",
     layer: path.layer,
-    width: path.width,
+    width: closed ? path.apertureWidth || undefined : path.width,
+    closed,
     points,
   }
 }
@@ -60,6 +64,12 @@ export const extractBoundaryShapes = (
 
   for (const path of boundary.paths) {
     const shape = pathToShape(path)
+    if (shape) shapes.push(shape)
+  }
+
+  for (const child of boundary.getChildren()) {
+    if (!(child instanceof DsnPolygon)) continue
+    const shape = pathToShape(child)
     if (shape) shapes.push(shape)
   }
 

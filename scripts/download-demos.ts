@@ -2,60 +2,36 @@ import { mkdir, writeFile } from "node:fs/promises"
 import { resolve, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 
-type DemoSpec = {
-  readonly url: string
-  readonly filename: string
-}
-
-// GitHub raw content URLs for freerouting test DSN files
-// See: https://github.com/freerouting/freerouting/tree/master/tests
-const demos: DemoSpec[] = [
-  {
-    url: "https://raw.githubusercontent.com/freerouting/freerouting/master/tests/empty_board.dsn",
-    filename: "empty_board.dsn",
-  },
-  {
-    url: "https://raw.githubusercontent.com/freerouting/freerouting/master/tests/BBD_Mars-64.dsn",
-    filename: "BBD_Mars-64.dsn",
-  },
-  {
-    url: "https://raw.githubusercontent.com/freerouting/freerouting/master/tests/Issue110-testPCBSpecctraFile.dsn",
-    filename: "Issue110-testPCBSpecctraFile.dsn",
-  },
-  {
-    url: "https://raw.githubusercontent.com/freerouting/freerouting/master/tests/Issue270-non-ansi_bracket.dsn",
-    filename: "Issue270-non-ansi_bracket.dsn",
-  },
-  {
-    url: "https://raw.githubusercontent.com/freerouting/freerouting/master/tests/Issue313-FastTest.dsn",
-    filename: "Issue313-FastTest.dsn",
-  },
-  {
-    url: "https://raw.githubusercontent.com/freerouting/freerouting/master/tests/Issue145-smoothieboard.dsn",
-    filename: "Issue145-smoothieboard.dsn",
-  },
-  {
-    url: "https://raw.githubusercontent.com/freerouting/freerouting/master/tests/Issue367-Charger.dsn",
-    filename: "Issue367-Charger.dsn",
-  },
+// Pin the fixtures before freerouting reorganized its tests directory.
+const revision = "0d2696fbc84e5661331374c12c83ef6370e4d91a"
+const baseUrl = `https://raw.githubusercontent.com/freerouting/freerouting/${revision}/tests`
+const demos = [
+  "empty_board.dsn",
+  "BBD_Mars-64.dsn",
+  "Issue110-testPCBSpecctraFile.dsn",
+  "Issue270-non-ansi_bracket.dsn",
+  "Issue313-FastTest.dsn",
+  "Issue145-smoothieboard.dsn",
+  "Issue367-Charger.dsn",
 ]
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(__dirname, "..")
 const demosDir = resolve(repoRoot, "demos")
 
-async function fetchDemo(demo: DemoSpec): Promise<void> {
-  const response = await fetch(demo.url)
+async function fetchDemo(filename: string): Promise<void> {
+  const url = `${baseUrl}/${filename}`
+  const response = await fetch(url)
 
   if (!response.ok) {
-    throw new Error(`${demo.url} (${response.status} ${response.statusText})`)
+    throw new Error(`${url} (${response.status} ${response.statusText})`)
   }
 
   const content = await response.text()
-  const targetPath = resolve(demosDir, demo.filename)
+  const targetPath = resolve(demosDir, filename)
 
   await writeFile(targetPath, content, "utf8")
-  console.log(`Saved ${demo.filename}`)
+  console.log(`Saved ${filename}`)
 }
 
 async function main(): Promise<void> {
@@ -64,11 +40,11 @@ async function main(): Promise<void> {
   console.log("Downloading DSN demo files from freerouting tests...")
 
   await Promise.all(
-    demos.map(async (demo) => {
+    demos.map(async (filename) => {
       try {
-        await fetchDemo(demo)
+        await fetchDemo(filename)
       } catch (error) {
-        console.error(`Failed to download ${demo.filename}:`, error)
+        console.error(`Failed to download ${filename}:`, error)
         process.exitCode = 1
       }
     }),

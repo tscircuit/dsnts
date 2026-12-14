@@ -17,7 +17,7 @@ const createPolyline = (
   const points = shape.points.map((point) => `${point.x},${point.y}`).join(" ")
 
   return {
-    name: "polyline",
+    name: shape.closed ? "polygon" : "polyline",
     type: "element",
     value: "",
     attributes: {

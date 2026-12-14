@@ -12,6 +12,7 @@ export type BoundaryShape =
   | {
       kind: "path"
       layer?: string
+      closed?: boolean
       width?: number
       points: { x: number; y: number }[]
     }
