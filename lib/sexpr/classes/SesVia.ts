@@ -1,4 +1,5 @@
 import { SxClass } from "../base-classes/SxClass"
+import { quoteSExprString } from "../utils/quoteSExprString"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 
 /**
@@ -76,7 +77,8 @@ export class SesVia extends SxClass {
 
   override getString(): string {
     const parts = [`(${this.token}`]
-    if (this._padstackId) parts.push(this._padstackId)
+    if (this._padstackId !== undefined)
+      parts.push(quoteSExprString(this._padstackId))
     if (this._x !== undefined) parts.push(String(this._x))
     if (this._y !== undefined) parts.push(String(this._y))
     parts.push(")")

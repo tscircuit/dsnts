@@ -213,4 +213,23 @@ describe("SpectraSes", () => {
     expect(l5Net.vias[0]!.x).toBe(29574)
     expect(l5Net.vias[0]!.y).toBe(-111576)
   })
+
+  test("keeps quoted routing identifiers and geometry on round-trip", () => {
+    const session = parseSpectraSes(`(session demo
+      (routes (network_out
+        (net "USB D+" (wire (path "Top Copper" 5 10 20 30 40))
+          (via "007" 11 22))
+        (net "001" (wire (path 2 8 1 2 3 4)))
+      )))`)
+    const nets = parseSpectraSes(session.getString()).routes!.networkOut!.nets
+    expect(nets.map((net) => net.netName)).toEqual(["USB D+", "001"])
+    const path = nets[0]!.wires[0]!.path!
+    expect(path.layer).toBe("Top Copper")
+    expect(path.width).toBe(5)
+    expect(path.coordinates).toEqual([10, 20, 30, 40])
+    const via = nets[0]!.vias[0]!
+    expect(via.padstackId).toBe("007")
+    expect([via.x, via.y]).toEqual([11, 22])
+    expect(nets[1]!.wires[0]!.path!.layer).toBe(2)
+  })
 })

@@ -1,4 +1,5 @@
 import { SxClass } from "../base-classes/SxClass"
+import { quoteSExprString } from "../utils/quoteSExprString"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import { SesWire } from "./SesWire"
 import { SesVia } from "./SesVia"
@@ -122,8 +123,8 @@ export class SesNet extends SxClass {
     const children = this.getChildren()
     const lines = [`(${this.token}`]
 
-    if (this._netName) {
-      lines.push(`  ${this._netName}`)
+    if (this._netName !== undefined) {
+      lines.push(`  ${quoteSExprString(this._netName)}`)
     }
 
     for (const child of children) {

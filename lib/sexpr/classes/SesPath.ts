@@ -1,4 +1,5 @@
 import { SxClass } from "../base-classes/SxClass"
+import { quoteSExprString } from "../utils/quoteSExprString"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 
 /**
@@ -86,7 +87,9 @@ export class SesPath extends SxClass {
   override getString(): string {
     const parts = [`(${this.token}`]
 
-    if (this._layer !== undefined) parts.push(String(this._layer))
+    if (typeof this._layer === "string")
+      parts.push(quoteSExprString(this._layer))
+    else if (this._layer !== undefined) parts.push(String(this._layer))
     if (this._width !== undefined) parts.push(String(this._width))
     for (const coord of this._coordinates) {
       parts.push(String(coord))
