@@ -1,5 +1,6 @@
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
+import { DsnRule } from "./DsnRule"
 
 /**
  * DsnClass represents a (class ...) definition in the network section.
@@ -45,25 +46,30 @@ export class DsnClass extends SxClass {
     const dsnClass = new DsnClass()
 
     // First primitive is the class name
-    if (primitiveSexprs.length > 0 && typeof primitiveSexprs[0] === "string") {
-      dsnClass.className = primitiveSexprs[0]
+    if (
+      primitiveSexprs.length > 0 &&
+      (typeof primitiveSexprs[0] === "string" ||
+        typeof primitiveSexprs[0] === "number")
+    ) {
+      dsnClass.className = String(primitiveSexprs[0])
     }
 
-    // Remaining primitives can be net name strings or child elements
+    // Remaining primitives can be net names or child elements
     for (let i = 1; i < primitiveSexprs.length; i++) {
       const primitive = primitiveSexprs[i]
 
-      if (typeof primitive === "string") {
-        // Net name string
-        dsnClass._netNames.push(primitive)
+      if (typeof primitive === "string" || typeof primitive === "number") {
+        // Net name
+        dsnClass._netNames.push(String(primitive))
       } else if (Array.isArray(primitive) && primitive.length > 0) {
         // Child element
         const parsed = SxClass.parsePrimitiveSexpr(primitive, {
           parentToken: DsnClass.token,
         })
 
-        if (parsed instanceof SxClass) {
-          // TODO: Route to specific rule array when rule class exists
+        if (parsed instanceof DsnRule) {
+          dsnClass._rules.push(parsed)
+        } else if (parsed instanceof SxClass) {
           dsnClass._otherChildren.push(parsed)
         }
       }

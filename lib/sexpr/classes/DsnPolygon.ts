@@ -1,5 +1,21 @@
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
+import { quoteSExprString } from "../utils/quoteSExprString"
+
+const NUMERIC_ATOM_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/
+const RESERVED_ATOMS = new Set(["true", "false", "nil"])
+
+const formatPolygonLayer = (value: string): string => {
+  if (
+    value.length === 0 ||
+    /[\s()"\\;]/.test(value) ||
+    NUMERIC_ATOM_RE.test(value) ||
+    RESERVED_ATOMS.has(value)
+  ) {
+    return quoteSExprString(value)
+  }
+  return value
+}
 
 /**
  * DsnPolygon represents a (polygon ...) shape descriptor.
@@ -35,20 +51,19 @@ export class DsnPolygon extends SxClass {
   ): DsnPolygon {
     const polygon = new DsnPolygon()
 
-    // Parse layer (first string)
-    const layerIndex = primitiveSexprs.findIndex((p) => typeof p === "string")
-    if (layerIndex >= 0) {
-      polygon._layer = primitiveSexprs[layerIndex] as string
+    // Format: (polygon <layer> <aperture_width> <x1> <y1> ...)
+    const first = primitiveSexprs[0]
+    if (typeof first === "string" || typeof first === "number") {
+      polygon._layer = String(first)
     }
 
-    // Parse aperture width (first number)
-    const widthIndex = primitiveSexprs.findIndex((p) => typeof p === "number")
-    if (widthIndex >= 0) {
-      polygon._apertureWidth = primitiveSexprs[widthIndex] as number
+    const second = primitiveSexprs[1]
+    if (typeof second === "number") {
+      polygon._apertureWidth = second
     }
 
     // Remaining numbers are coordinates
-    for (let i = widthIndex + 1; i < primitiveSexprs.length; i++) {
+    for (let i = 2; i < primitiveSexprs.length; i++) {
       if (typeof primitiveSexprs[i] === "number") {
         polygon._coordinates.push(primitiveSexprs[i] as number)
       }
@@ -84,8 +99,8 @@ export class DsnPolygon extends SxClass {
   override getString(): string {
     const parts = [`(${this.token}`]
 
-    if (this._layer) {
-      parts.push(this._layer)
+    if (this._layer !== undefined) {
+      parts.push(formatPolygonLayer(this._layer))
     }
     if (this._apertureWidth !== undefined) {
       parts.push(String(this._apertureWidth))

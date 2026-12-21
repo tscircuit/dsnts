@@ -1,6 +1,22 @@
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
+import { quoteSExprString } from "../utils/quoteSExprString"
 import { DsnPolygon } from "./DsnPolygon"
+
+const NUMERIC_ATOM_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/
+const RESERVED_ATOMS = new Set(["true", "false", "nil"])
+
+const formatPlaneNetName = (value: string): string => {
+  if (
+    value.length === 0 ||
+    /[\s()"\\;]/.test(value) ||
+    NUMERIC_ATOM_RE.test(value) ||
+    RESERVED_ATOMS.has(value)
+  ) {
+    return quoteSExprString(value)
+  }
+  return value
+}
 
 /**
  * DsnPlane represents a (plane ...) element in the wiring section.
@@ -33,9 +49,13 @@ export class DsnPlane extends SxClass {
   ): DsnPlane {
     const plane = new DsnPlane()
 
-    // First string is the net name
-    if (primitiveSexprs.length > 0 && typeof primitiveSexprs[0] === "string") {
-      plane._netName = primitiveSexprs[0]
+    // First atom is the net name (may be tokenized as number for numeric net names)
+    if (
+      primitiveSexprs.length > 0 &&
+      (typeof primitiveSexprs[0] === "string" ||
+        typeof primitiveSexprs[0] === "number")
+    ) {
+      plane._netName = String(primitiveSexprs[0])
     }
 
     // Parse polygon child
@@ -81,8 +101,8 @@ export class DsnPlane extends SxClass {
 
   override getString(): string {
     const parts = [`(${this.token}`]
-    if (this._netName) {
-      parts.push(this._netName)
+    if (this._netName !== undefined) {
+      parts.push(formatPlaneNetName(this._netName))
     }
     if (this._polygon) {
       parts.push(this._polygon.getString())
