@@ -156,7 +156,7 @@ export class SpectraDsn extends SxClass {
   }
 
   get parser(): string | undefined {
-    return this._sxParser?.value
+    return this._sxParser?.value || this._sxParser?.hostCad?.cadName
   }
 
   set parser(value: string | DsnParser | undefined) {
@@ -167,6 +167,11 @@ export class SpectraDsn extends SxClass {
     } else {
       this._sxParser = value
     }
+  }
+
+  /** Access structured parser settings while retaining the string API. */
+  get parserSection(): DsnParser | undefined {
+    return this._sxParser
   }
 
   get resolution(): DsnResolution | undefined {

@@ -1,5 +1,6 @@
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
+import { toStringValue } from "../utils/toStringValue"
 
 /**
  * DsnNet represents a (net ...) definition in the network section.
@@ -42,9 +43,7 @@ export class DsnNet extends SxClass {
     const net = new DsnNet()
 
     // First primitive is the net name
-    if (primitiveSexprs.length > 0 && typeof primitiveSexprs[0] === "string") {
-      net.netName = primitiveSexprs[0]
-    }
+    net.netName = toStringValue(primitiveSexprs[0])
 
     // Remaining primitives can be pin strings or child elements
     for (let i = 1; i < primitiveSexprs.length; i++) {
@@ -122,11 +121,11 @@ export class DsnNet extends SxClass {
   }
 }
 
-// Register for both network and wire parents
 SxClass.register(DsnNet)
-// Also register with wire parent token
-SxClass.register(
-  class extends DsnNet {
-    static override parentToken = "wire"
-  },
-)
+for (const parentToken of ["wire", "via"]) {
+  SxClass.register(
+    class extends DsnNet {
+      static override parentToken = parentToken
+    },
+  )
+}

@@ -3,6 +3,7 @@ import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import { DsnResolution } from "./DsnResolution"
 import { DsnUnit } from "./DsnUnit"
 import { DsnWire } from "./DsnWire"
+import { DsnWiringVia } from "./DsnWiringVia"
 
 /**
  * DsnWiring represents the (wiring ...) section in DSN/SES files.
@@ -78,7 +79,10 @@ export class DsnWiring extends SxClass {
       this._unit = child
       return
     }
-    // TODO: Route vias to _vias array when DsnVia class exists
+    if (child instanceof DsnWiringVia) {
+      this._vias.push(child)
+      return
+    }
 
     this._otherChildren.push(child)
   }

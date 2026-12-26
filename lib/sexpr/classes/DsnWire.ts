@@ -1,5 +1,7 @@
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
+import { DsnPath } from "./DsnPath"
+import { SesPath } from "./SesPath"
 
 /**
  * DsnWire represents a (wire ...) definition in the wiring section.
@@ -66,8 +68,10 @@ export class DsnWire extends SxClass {
           parentToken: DsnWire.token,
         })
 
-        if (parsed instanceof SxClass) {
-          // TODO: Route to _paths array when path class exists
+        // DSN and SES both use "wire" as the parent for paths.
+        if (parsed instanceof DsnPath || parsed instanceof SesPath) {
+          wire._paths.push(parsed)
+        } else if (parsed instanceof SxClass) {
           wire._otherChildren.push(parsed)
         }
       }
