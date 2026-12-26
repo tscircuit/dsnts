@@ -70,3 +70,9 @@ SxClass.register(
     static override parentToken = "routes"
   },
 )
+
+SxClass.register(
+  class DsnResolutionWiring extends DsnResolution {
+    static override parentToken = "wiring"
+  },
+)

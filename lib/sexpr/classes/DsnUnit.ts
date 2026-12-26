@@ -19,3 +19,9 @@ export class DsnUnit extends SxPrimitiveString {
 }
 
 SxClass.register(DsnUnit)
+
+SxClass.register(
+  class DsnUnitWiring extends DsnUnit {
+    static override parentToken = "wiring"
+  },
+)
