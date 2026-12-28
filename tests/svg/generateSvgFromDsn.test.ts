@@ -51,6 +51,30 @@ describe("generateSvgFromDsn", () => {
     await expect(svg).toMatchSvgSnapshot(import.meta.path, "path-boundary")
   })
 
+  test("keeps wide boundary strokes inside the default viewBox", () => {
+    const dsn = new SpectraDsn({
+      designName: "WideOutline",
+      structure: new DsnStructure({
+        boundary: new DsnBoundary({
+          paths: [
+            new DsnPath({
+              layer: "outline",
+              width: 40,
+              coordinates: [-10, 0, 30, 0, 30, 10],
+            }),
+          ],
+        }),
+      }),
+    })
+
+    const svg = parseSync(generateSvgFromDsn(dsn, { strokeWidth: 2 }))
+    expect(svg.attributes.viewBox).toBe("-30 -20 80 50")
+    expect(svg.children.at(0)?.attributes.height).toBe("50")
+
+    const cropped = parseSync(generateSvgFromDsn(dsn, { padding: 0 }))
+    expect(cropped.attributes.viewBox).toBe("-10 0 40 10")
+  })
+
   test("provides a minimal canvas even when no boundary exists", async () => {
     const dsn = new SpectraDsn({ designName: "EmptyBoard" })
     const svg = generateSvgFromDsn(dsn)
