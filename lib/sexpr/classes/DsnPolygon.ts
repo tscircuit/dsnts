@@ -35,22 +35,30 @@ export class DsnPolygon extends SxClass {
   ): DsnPolygon {
     const polygon = new DsnPolygon()
 
-    // Parse layer (first string)
-    const layerIndex = primitiveSexprs.findIndex((p) => typeof p === "string")
-    if (layerIndex >= 0) {
-      polygon._layer = primitiveSexprs[layerIndex] as string
+    // Read positionally: a numeric-looking layer name is tokenized as a number
+    // (e.g. `(polygon 1 5 10 20 30 40)`), so searching by primitive type
+    // would mistake the aperture width for the layer and shift coordinates.
+    // With a layer the argument count is even (layer + width + coordinate
+    // pairs); without one it is odd, which keeps layerless polygons
+    // unambiguous.
+    const args = [...primitiveSexprs]
+    const first = args[0]
+    if (
+      args.length >= 2 &&
+      (typeof first === "string" ||
+        (typeof first === "number" && args.length % 2 === 0))
+    ) {
+      args.shift()
+      polygon._layer = String(first)
     }
 
-    // Parse aperture width (first number)
-    const widthIndex = primitiveSexprs.findIndex((p) => typeof p === "number")
-    if (widthIndex >= 0) {
-      polygon._apertureWidth = primitiveSexprs[widthIndex] as number
+    if (args.length >= 1 && typeof args[0] === "number") {
+      polygon._apertureWidth = args.shift() as number
     }
 
-    // Remaining numbers are coordinates
-    for (let i = widthIndex + 1; i < primitiveSexprs.length; i++) {
-      if (typeof primitiveSexprs[i] === "number") {
-        polygon._coordinates.push(primitiveSexprs[i] as number)
+    for (const p of args) {
+      if (typeof p === "number") {
+        polygon._coordinates.push(p)
       }
     }
 

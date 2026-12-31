@@ -40,12 +40,21 @@ export class DsnRect extends SxClass {
   ): DsnRect {
     const rect = new DsnRect()
 
-    const stringPrim = primitiveSexprs.find((p) => typeof p === "string")
-    if (stringPrim) rect._layer = stringPrim as string
+    // Read positionally: a numeric-looking layer name is tokenized as a number
+    // (e.g. `(rect 1 10 20 30 40)`), so searching for the first string
+    // argument would drop the layer and shift every coordinate.
+    const args = [...primitiveSexprs]
+    if (args.length >= 5) {
+      const layerPrimitive = args.shift()
+      if (
+        typeof layerPrimitive === "string" ||
+        typeof layerPrimitive === "number"
+      ) {
+        rect._layer = String(layerPrimitive)
+      }
+    }
 
-    const numbers = primitiveSexprs.filter(
-      (p) => typeof p === "number",
-    ) as number[]
+    const numbers = args.filter((p) => typeof p === "number") as number[]
     if (numbers.length >= 4) {
       rect._x1 = numbers[0]
       rect._y1 = numbers[1]
